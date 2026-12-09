@@ -3,43 +3,151 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lavly Chat</title>
+<title>Lavly Chat - شات حقيقي</title>
+<script src="https://cdn.pubnub.com/sdk/javascript/pubnub.4.33.0.min.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
-body{background:#0A0A0A;color:#fff}
-.header{background:#0A0A0A;padding:15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333}
-.logo{color:#D4AF37;font-size:26px;font-weight:bold}
-.badge{background:#D4AF37;color:#000;padding:5px 12px;border-radius:20px;font-weight:bold}
-.login{text-align:center;padding:60px 20px}
-.login h1{color:#D4AF37;font-size:40px;margin-bottom:10px}
-.login p{color:#aaa;margin-bottom:30px}
-.btn{background:#D4AF37;color:#000;border:none;padding:15px 30px;border-radius:30px;font-size:18px;font-weight:bold;width:100%;margin-bottom:10px}
-.card{background:#1A1A1A;margin:10px 16px;padding:12px;border-radius:15px;display:flex;align-items:center;gap:12px}
-.avatar{width:52px;height:52px;background:#D4AF37;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
-.name{font-weight:bold;font-size:17px}
-.msg{color:#aaa;font-size:14px}
-.time{color:#D4AF37;font-size:12px;margin-right:auto}
-.nav{position:fixed;bottom:0;right:0;left:0;background:#111;display:flex;justify-content:space-around;padding:15px;border-top:1px solid #333}
-.nav span{font-size:14px;color:#D4AF37}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{background:#000;color:#fff;height:100vh;overflow:hidden}
+.header{background:#111;padding:15px;text-align:center;border-bottom:2px solid #d4af37}
+.header h1{color:#d4af37;font-size:28px;letter-spacing:2px}
+.header p{color:#aaa;font-size:12px}
+#login{height:calc(100vh - 70px);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px;gap:15px}
+#login h2{color:#d4af37}
+#login input{width:100%;max-width:320px;padding:14px;border-radius:12px;border:1px solid #333;background:#111;color:#fff;font-size:16px;outline:none;text-align:center}
+#login button{width:100%;max-width:320px;padding:14px;background:#d4af37;color:#000;border:none;border-radius:12px;font-size:17px;font-weight:bold;cursor:pointer}
+#app{display:none;height:calc(100vh - 70px);flex-direction:column}
+.chats{flex:1;overflow-y:auto;padding:10px}
+.chat-item{display:flex;align-items:center;gap:12px;background:#111;padding:12px;border-radius:15px;margin-bottom:10px;cursor:pointer;border:1px solid #222}
+.avatar{width:50px;height:50px;border-radius:50%;background:#d4af37;color:#000;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold;flex-shrink:0}
+.chat-item b{font-size:16px}
+.chat-item span{color:#888;font-size:12px;display:block}
+#chatView{display:none;flex-direction:column;height:100%}
+.chat-head{background:#111;padding:12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #333}
+.chat-head button{background:none;border:none;color:#d4af37;font-size:22px;cursor:pointer}
+#messages{flex:1;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:80%;padding:10px 14px;border-radius:15px;font-size:15px;line-height:1.4}
+.msg small{display:block;font-size:10px;opacity:.7;margin-bottom:3px}
+.me{background:#d4af37;color:#000;align-self:flex-end;border-bottom-left-radius:2px}
+.other{background:#222;color:#fff;align-self:flex-start;border-bottom-right-radius:2px}
+.input-area{display:flex;gap:8px;padding:10px;background:#111}
+.input-area input{flex:1;padding:13px;border-radius:25px;border:1px solid #333;background:#000;color:#fff;outline:none}
+.input-area button{background:#d4af37;color:#000;border:none;width:50px;height:50px;border-radius:50%;font-size:20px;cursor:pointer}
+.add-btn{margin:10px;background:#1a1a1a;border:1px dashed #d4af37;color:#d4af37;padding:12px;border-radius:12px;cursor:pointer;text-align:center}
 </style>
 </head>
 <body>
-<div class="header"><div class="logo">Lavly ✨</div><div class="badge">PRO</div></div>
+<div class="header"><h1>LAVLY</h1><p>شات حقيقي - كلم صحابك</p></div>
 
-<div class="login">
-<h1>Lavly</h1>
-<p>شات فخم، سريع، وآمن</p>
-<button class="btn" onclick="document.getElementById('chats').style.display='block';this.parentElement.style.display='none'">دخول بحساب جوجل G</button>
-<button class="btn" style="background:#222;color:#fff" onclick="document.getElementById('chats').style.display='block';this.parentElement.style.display='none'">دخول كضيف</button>
+<div id="login">
+<h2>اهلا بيك في Lavly 👋</h2>
+<p style="color:#aaa">اكتب اسمك عشان صحابك يعرفوك</p>
+<input id="myName" placeholder="اكتب اسمك هنا... مثال: بدر">
+<button onclick="enterApp()">دخول الشات 🚀</button>
+<p style="color:#666;font-size:12px">اي حد معاه اللينك يقدر يدخل ويكلمك</p>
 </div>
 
-<div id="chats" style="display:none">
-<div class="card"><div class="avatar">👩</div><div><div class="name">Mona</div><div class="msg">ازيك يا بدر عامل ايه؟</div></div><div class="time">10:30</div></div>
-<div class="card"><div class="avatar">👨</div><div><div class="name">Ahmed</div><div class="msg">تمام، هنتقابل امتى؟</div></div><div class="time">09:15</div></div>
-<div class="card"><div class="avatar">⭐</div><div><div class="name">Lavly Official</div><div class="msg">اهلا بيك في Lavly ✨</div></div><div class="time">الآن</div></div>
-<div style="height:80px"></div>
+<div id="app">
+<div id="listView" style="display:flex;flex-direction:column;flex:1;overflow:hidden">
+<div class="add-btn" onclick="createRoom()">+ اعمل شات جديد</div>
+<div class="chats" id="chatList"></div>
 </div>
 
-<div class="nav"><span>💬 الشات</span><span>📞 المكالمات</span><span>⚙️ الاعدادات</span></div>
+<div id="chatView">
+<div class="chat-head">
+<button onclick="backToList()">←</button>
+<div class="avatar" id="chatAvatar">M</div>
+<div><b id="chatName">Mona</b><br><span style="color:#4CAF50;font-size:12px">● متاح الان - رسايل بتوصل فورا</span></div>
+</div>
+<div id="messages"></div>
+<div class="input-area">
+<input id="msgInput" placeholder="اكتب رسالة..." onkeypress="if(event.key==='Enter')sendMsg()">
+<button onclick="sendMsg()">➤</button>
+</div>
+</div>
+</div>
+
+<script>
+let myName = localStorage.getItem('lavly_name') || '';
+let pubnub;
+let currentRoom = 'lavly-public';
+let rooms = [
+ {id:'lavly-public', name:'Lavly Official', emoji:'L', desc:'الشات العام - كل الناس هنا'},
+ {id:'lavly-mona', name:'Mona', emoji:'M', desc:'كلم Mona'},
+ {id:'lavly-ahmed', name:'Ahmed', emoji:'A', desc:'كلم Ahmed'},
+];
+let customRooms = JSON.parse(localStorage.getItem('lavly_rooms')||'[]');
+rooms = rooms.concat(customRooms);
+
+if(myName){ document.getElementById('myName').value = myName; }
+
+function enterApp(){
+  myName = document.getElementById('myName').value.trim();
+  if(!myName){ alert('اكتب اسمك الاول'); return; }
+  localStorage.setItem('lavly_name', myName);
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').style.display='flex';
+  initPubNub();
+  renderList();
+  openChat(rooms[0]);
+}
+function initPubNub(){
+  pubnub = new PubNub({ publishKey:'demo', subscribeKey:'demo', userId: myName + '_' + Math.floor(Math.random()*10000) });
+  pubnub.addListener({ message: function(m){
+    if(m.channel === currentRoom){ showMsg(m.message); }
+  }});
+  pubnub.subscribe({ channels: rooms.map(r=>r.id) });
+}
+function renderList(){
+  let html = '';
+  rooms.forEach(r=>{
+    html += `<div class="chat-item" onclick="openChatById('${r.id}')">
+      <div class="avatar">${r.emoji}</div>
+      <div><b>${r.name}</b><span>${r.desc} - دوس وادخل</span></div>
+    </div>`;
+  });
+  document.getElementById('chatList').innerHTML = html;
+}
+function openChatById(id){ let r = rooms.find(x=>x.id===id); if(r) openChat(r); }
+function openChat(room){
+  currentRoom = room.id;
+  document.getElementById('listView').style.display='none';
+  document.getElementById('chatView').style.display='flex';
+  document.getElementById('chatName').innerText = room.name;
+  document.getElementById('chatAvatar').innerText = room.emoji;
+  document.getElementById('messages').innerHTML = '<div style="text-align:center;color:#888;padding:20px">انت دلوقتي في شات '+room.name+'<br>ابعت رسالة وصحابك هيشوفوها فورا</div>';
+  if(pubnub){ pubnub.subscribe({ channels:[currentRoom] }); }
+}
+function backToList(){
+  document.getElementById('chatView').style.display='none';
+  document.getElementById('listView').style.display='flex';
+}
+function createRoom(){
+  let n = prompt('اسم الشات الجديد؟ مثال: صحاب المدرسة');
+  if(!n) return;
+  let id = 'lavly-' + Date.now();
+  let r = {id:id, name:n, emoji:n[0].toUpperCase(), desc:'شات جديد عمله '+myName};
+  rooms.push(r); customRooms.push(r);
+  localStorage.setItem('lavly_rooms', JSON.stringify(customRooms));
+  renderList();
+  openChat(r);
+  alert('عملت الشات! ابعت اللينك لصحابك وخليهم يدخلوا نفس الشات، هيشوفوا رسايلك. عشان تدخل نفس الشات، صاحبك لازم يعمل نفس الشات بنفس الاسم، او تدخلوا كلكم في Lavly Official');
+}
+function sendMsg(){
+  let inp = document.getElementById('msgInput');
+  let text = inp.value.trim();
+  if(!text) return;
+  let data = {name:myName, text:text, time:new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})};
+  pubnub.publish({ channel: currentRoom, message: data });
+  inp.value='';
+}
+function showMsg(m){
+  let div = document.createElement('div');
+  let isMe = m.name === myName;
+  div.className = 'msg ' + (isMe?'me':'other');
+  div.innerHTML = '<small>'+m.name+' • '+m.time+'</small>' + m.text;
+  document.getElementById('messages').appendChild(div);
+  document.getElementById('messages').scrollTop = 99999;
+}
+</script>
 </body>
 </html>
